@@ -182,6 +182,7 @@ def _parse_course(text: str, meta: dict) -> dict:
     return {
         "id": meta["course_id"],
         "code": meta["code"],
+        "audience_tag": meta["audience_tag"],
         "product": "山城數位黑客松",
         "group": "hackathon",
         "project_slug": meta["slug"],
