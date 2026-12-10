@@ -29,7 +29,7 @@ def build_site(root: Path) -> None:
     (dist / "hackathon").mkdir()
     shutil.copyfile(root / "src" / "site.css", dist / "assets" / "site.css")
     shutil.copyfile(root / "src" / "site.js", dist / "assets" / "site.js")
-    shutil.copyfile(root / "src" / "favicon.svg", dist / "favicon.svg")
+    shutil.copytree(root / "assets" / "brand", dist / "assets" / "brand")
     (dist / ".nojekyll").write_text("", encoding="utf-8")
 
     courses_by_id = {course["id"]: course for course in courses}
@@ -84,6 +84,9 @@ def page_home(projects, courses, featured_ids, sessions) -> str:
     )
     body = f"""
     <section class="hero wrap">
+      <figure class="hero-logo">
+        <img src="assets/brand/orivex-logo.jpg" width="1280" height="720" alt="OriveX 標誌：光線組成的蝴蝶，旁邊是 OriveX 與微因創研工作室。">
+      </figure>
       <div>
         <p class="eyebrow">諮詢 · 人工智慧</p>
         <h1>把現場專案，整理成可重用的方法。</h1>
@@ -496,7 +499,13 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
-  <link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
+  <meta property="og:image" content="https://chikatsai.github.io/OriveX/assets/brand/orivex-logo.jpg">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="OriveX 微因創研工作室">
+  <meta name="theme-color" content="#000410">
+  <link rel="icon" href="{pre}assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{pre}assets/brand/apple-touch-icon.png">
   <link rel="stylesheet" href="{pre}assets/site.css">
   <script src="{pre}assets/site.js" defer></script>
 </head>
@@ -505,8 +514,8 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
   <header class="site-header">
     <div class="wrap nav">
       <a class="brand" href="{pre}index.html">
-        <span class="seal" aria-hidden="true">微</span>
-        <span class="brand-name">{STUDIO_ZH}<small>{STUDIO_EN}</small></span>
+        <img class="brand-mark" src="{pre}assets/brand/butterfly.svg" alt="" width="42" height="36">
+        <span class="brand-name">{STUDIO_EN}<small>{STUDIO_ZH}</small></span>
       </a>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="開啟選單"><span></span></label>
@@ -642,10 +651,18 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
     if blob.count('<span class="todo">') < 10:
         problems.append("todo chips missing from pages")
 
-    if re.search(r"https?://", blob):
-        problems.append("url found in html")
-    if re.search(r"#\d+", blob):
-        problems.append("issue-number pattern found")
+    allowed_url = "https://chikatsai.github.io/OriveX/assets/brand/orivex-logo.jpg"
+    urls = re.findall(r"https?://[^\"'\s]+", blob)
+    if any(url != allowed_url for url in urls):
+        problems.append("unexpected url found in html")
+    if allowed_url not in blob:
+        problems.append("og:image missing")
+    for match in re.finditer(r"#\d+", blob):
+        token = blob[match.start():match.start() + 7]
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", token):
+            continue
+        problems.append(f"issue-number pattern found near {token}")
+        break
     if re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", blob):
         problems.append("email found")
     if re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", blob):
