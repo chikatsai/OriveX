@@ -12,6 +12,35 @@ def episode(n: str, title: str, length: str, points: str, visual: str, exercise:
     }
 
 
+def workshop(
+    *,
+    name: str,
+    goal: str,
+    audience: str,
+    size: str,
+    duration: str,
+    prereq: str,
+    prep: list[str],
+    agenda: list[tuple[str, str, str]],
+    outputs: list[str],
+    assess: str,
+    facilitator: str,
+) -> dict:
+    return {
+        "name": name,
+        "goal": goal,
+        "audience": audience,
+        "size": size,
+        "duration": duration,
+        "prereq": prereq,
+        "prep": prep,
+        "agenda": agenda,
+        "outputs": outputs,
+        "assess": assess,
+        "facilitator": facilitator,
+    }
+
+
 def course(
     *,
     id: str,
@@ -29,6 +58,7 @@ def course(
     project_slug: str,
     note: str = "",
     extra_html: str = "",
+    workshop: dict | None = None,
 ) -> dict:
     return {
         "id": id,
@@ -46,6 +76,7 @@ def course(
         "project_slug": project_slug,
         "note": note,
         "extra_html": extra_html,
+        "workshop": workshop,
     }
 
 

@@ -11,6 +11,7 @@ from .tiaodeng import COURSE as TIAODENG_COURSE
 from .tiaodeng import PROJECT as TIAODENG
 from .yichuang import COURSE as YICHUANG_COURSE
 from .yichuang import PROJECT as YICHUANG
+from .workshops import WORKSHOPS
 from .zhiyuan import COURSE as ZHIYUAN_COURSE
 from .zhiyuan import PROJECT as ZHIYUAN
 
@@ -25,5 +26,8 @@ COURSES = [
     *HANDS_COURSES,
     HUANSHI_COURSE,
 ]
+
+for item in COURSES:
+    item["workshop"] = WORKSHOPS[item["id"]]
 
 FEATURED_IDS = ["yichuang", "sentinel", "zhiyuan", "huanshi"]
