@@ -106,7 +106,7 @@ def page_home(projects, courses, featured_ids, hack_card) -> str:
     catalog = "\n".join(
         f'<a href="courses.html#{esc(course["id"])}">'
         f'<span class="product">{esc(course["product"])}</span>'
-        f'<span>{esc(course["code"])} {esc(course["title"])}</span>'
+        f'<span>{esc(course_heading(course))} {esc(course["title"])}</span>'
         f'<span class="len">{esc(course["length"])}</span></a>'
         for course in courses
     )
@@ -229,7 +229,7 @@ def page_courses(courses) -> str:
         for key, label in filters
     )
     toc = "".join(
-        f'<li><a href="#{esc(course["id"])}">{esc(course["code"])} {esc(course["title"])}</a></li>'
+        f'<li><a href="#{esc(course["id"])}">{esc(course_heading(course))} {esc(course["title"])}</a></li>'
         for course in courses
     )
     blocks = "\n".join(render_course(course, depth=0, level=2) for course in courses)
@@ -313,7 +313,7 @@ def render_course(course, depth: int, level: int) -> str:
     note = f'<p class="fine">{esc(course["note"])}</p>' if course.get("note") else ""
     return f"""
     <article class="course" id="{esc(course["id"])}" data-group="{esc(course["group"])}" data-tone="{tone_for(course["group"])}">
-      <p class="kicker">{esc(course["code"])} · {esc(course["product"])}</p>
+      <p class="kicker">{esc(course_heading(course))} · {esc(course["product"])}</p>
       <{tag}>{esc(course["title"])}</{tag}>
       <p>{esc(course["summary"])}</p>
       {extra}
@@ -350,6 +350,13 @@ def render_episode(item) -> str:
       </dl>
     </article>
     """
+
+
+def course_heading(course) -> str:
+    tag = course.get("audience_tag")
+    if tag:
+        return f'{course["code"]} {tag}'
+    return course["code"]
 
 
 def project_card(project, depth: int) -> str:
@@ -435,8 +442,8 @@ def page_session(session, previous, nxt) -> str:
     <div class="wrap">{pager}</div>
     """
     return shell(
-        f'{session["title"]}｜山城數位黑客松｜{STUDIO}',
-        session["summary"],
+        f'{session["title"]}｜{session["audience_tag"]}｜山城數位黑客松｜{STUDIO}',
+        f'{session["audience_tag"]}。{session["summary"]}',
         body,
         depth=2,
         current="projects",
@@ -641,6 +648,13 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
         problems.append("home still treats the hackathon as its own section")
     if "hack-junior" not in (dist / "courses.html").read_text(encoding="utf-8"):
         problems.append("courses overview missing hackathon sessions")
+    for path in (
+        dist / "projects" / "hackathon" / "index.html",
+        dist / "projects" / "hackathon" / "harness.html",
+        dist / "courses.html",
+    ):
+        if "高中大學組" not in path.read_text(encoding="utf-8"):
+            problems.append(f"missing 高中大學組 in {path.relative_to(dist)}")
     for project in projects:
         page = (dist / "projects" / f"{project['slug']}.html").read_text(encoding="utf-8")
         if re.search(r"20\d{2}", page):

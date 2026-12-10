@@ -15,7 +15,7 @@
 - `projects/huanshi.html`：環室，全景手術室 SOP 教學
 - `projects/hackathon/index.html`：山城數位黑客松，講師黃俊毓
 - `projects/hackathon/junior-play.html`：國中場，芽芽機器狗與一齣戲
-- `projects/hackathon/harness.html`：Harness，讓模型真的做事
+- `projects/hackathon/harness.html`：高中大學組，Harness，讓模型真的做事
 - `courses.html`：全部線上課程與集數，含 SROI 與山城數位黑客松的場次
 - `hackathon/*.html`：舊網址，轉到上面的專案路徑
 - `about.html`：簡介與聯絡，未定的欄位標為待補
