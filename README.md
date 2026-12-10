@@ -1,28 +1,27 @@
 # 微因創研工作室 OriveX
 
-靜態作品集網站，傳統中文。中文名稱是微因創研工作室，英文名稱是 OriveX。內容是六個專案的概念、技術拆解與線上影片課程，另有課程總覽與關於頁。
+靜態作品集網站，傳統中文。中文名稱是微因創研工作室，英文名稱是 OriveX。內容是六個專案的概念、技術拆解與線上影片課程，另有課程總覽與關於頁。山城數位黑客松併在第 05 項「授課與黑客松工作坊」裡，不再獨立成第七個專案。
 
 網站網址（合併到 `main` 且 GitHub Pages 啟用後）：<https://chikatsai.github.io/OriveX/>
 
 ## 頁面
 
-- `index.html`：工作室簡介、七個專案（含山城數位黑客松）、課程焦點
+- `index.html`：工作室簡介、六個專案、課程焦點
 - `projects/yichuang.html`：現場型雙向即時翻譯系統
 - `projects/sentinel.html`：不明船舶偵測與告警系統
 - `projects/zhiyuan.html`：影響力媒合系統
 - `projects/tiaodeng.html`：法規與徵件規範檢核
-- `projects/hands.html`：授課與工具教學（第 6 課到第 10 課）
-- `projects/huanshi.html`：全景手術室 SOP 教學
-- `projects/hackathon/index.html`：山城數位黑客松，講師黃俊毓
-- `projects/hackathon/junior-play.html`：國中場，機器狗與一齣戲
-- `projects/hackathon/harness.html`：高中大學組，Harness，讓模型真的做事
-- `courses.html`：全部線上課程與集數，含 SROI 與山城數位黑客松的場次
-- `hackathon/*.html`：舊網址，轉到上面的專案路徑
+- `projects/hands.html`：授課與黑客松工作坊（第 6 課到第 8 課，以及山城數位黑客松場次）
+- `projects/hands/junior-play.html`：第 1 場，國中場
+- `projects/hands/harness.html`：第 2 場，高中大學組
+- `projects/huanshi.html`：全景手術室 SOP 教學（第 9 課）
+- `courses.html`：全部線上課程與集數。場次與授課課一起用「授課與黑客松」篩選
+- `projects/hackathon/*.html` 與 `hackathon/*.html`：舊網址，轉到上面的新路徑
 - `about.html`：簡介與聯絡信箱
 
 ## 加一場黑客松
 
-在 `content/hackathon/sessions/` 新增一份 Markdown，檔名用數字開頭以便排序。欄位與段落請照現有的 `01-junior-play.md`：前置欄位、`## 概念`、`## 技術拆解`、`## 課程`。建置時會自動出現在山城數位黑客松專案頁和課程總覽。
+在 `content/hackathon/sessions/` 新增一份 Markdown，檔名用數字開頭以便排序。欄位與段落請照現有的 `01-junior-play.md`：前置欄位、`## 概念`、`## 技術拆解`、`## 課程`。需要時可再加 `## 延伸`。建置時會出現在授課與黑客松工作坊的場次清單，以及課程總覽。場次頁在 `projects/hands/<slug>.html`。
 
 公開頁面用白話描述示意場景與工具，不使用真實公司、機關、港口或產品名稱。山城數位黑客松與講師黃俊毓依原名保留。內部對照表在 [`MOCK-NAMES.md`](MOCK-NAMES.md)，網站不連結這份檔案。
 
