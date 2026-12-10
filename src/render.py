@@ -8,7 +8,9 @@ from pathlib import Path
 
 from markup import esc, flow_html, table_html
 
-STUDIO = "微因創研工作室"
+STUDIO_ZH = "微因創研工作室"
+STUDIO_EN = "OriveX"
+STUDIO = f"{STUDIO_ZH} {STUDIO_EN}"
 
 
 def build_site(root: Path) -> None:
@@ -130,8 +132,8 @@ def page_home(projects, courses, featured_ids, sessions) -> str:
     </section>
     """
     return shell(
-        "微因創研工作室",
-        "微因創研工作室的專案與線上課程：概念、技術拆解、影片課綱。",
+        STUDIO,
+        "微因創研工作室（OriveX）的專案與線上課程：概念、技術拆解、影片課綱。",
         body,
         depth=0,
         current="home",
@@ -141,7 +143,7 @@ def page_home(projects, courses, featured_ids, sessions) -> str:
 def page_about() -> str:
     body = """
     <header class="page-hero wrap">
-      <p class="kicker">關於</p>
+      <p class="kicker">OriveX · 關於</p>
       <h1>微因創研工作室</h1>
       <p class="lead">我們把做過的現場問題整理成可讀的概念、技術拆解與線上影片課程，範圍涵蓋語音與影像、媒合與評估、教學，以及全景手術室的醫學教育。</p>
     </header>
@@ -242,7 +244,6 @@ def page_project(project, courses_by_id, previous, nxt) -> str:
       <h1>{esc(project["name"])}</h1>
       <p class="lead">{esc(project["title"])}。{esc(project["lead"])}</p>
       <div class="meta-row">
-        <span class="tag">{esc(project["period"])}</span>
         <span class="tag">{esc(project["domain"])}</span>
         <span class="tag">{len(courses)} 門課程</span>
       </div>
@@ -326,7 +327,7 @@ def project_card(project, depth: int) -> str:
     pre = "../" * depth
     return (
         f'<a class="card" data-tone="{esc(project["tone"])}" href="{pre}projects/{esc(project["slug"])}.html">'
-        f'<span class="card-num">{esc(project["num"])} · {esc(project["period"])}</span>'
+        f'<span class="card-num">{esc(project["num"])}</span>'
         f'<h3 class="card-name">{esc(project["name"])}</h3>'
         f'<p>{esc(project["blurb"])}</p>'
         f'<p class="domain">{esc(project["domain"])}</p></a>'
@@ -482,7 +483,6 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
         current_attr = ' aria-current="page"' if key == current else ""
         links.append(f'<li><a href="{href}"{current_attr}>{label}</a></li>')
     nav = "".join(links)
-    year = "2026"
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -490,6 +490,12 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}">
+  <meta name="application-name" content="{STUDIO_EN}">
+  <meta property="og:site_name" content="{STUDIO_EN}">
+  <meta property="og:title" content="{esc(title)}">
+  <meta property="og:description" content="{esc(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_TW">
   <link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="{pre}assets/site.css">
   <script src="{pre}assets/site.js" defer></script>
@@ -500,7 +506,7 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
     <div class="wrap nav">
       <a class="brand" href="{pre}index.html">
         <span class="seal" aria-hidden="true">微</span>
-        <span class="brand-name">微因創研工作室<small>WEIYIN STUDIO</small></span>
+        <span class="brand-name">{STUDIO_ZH}<small>{STUDIO_EN}</small></span>
       </a>
       <input class="nav-toggle" type="checkbox" id="nav-toggle">
       <label class="nav-burger" for="nav-toggle" aria-label="開啟選單"><span></span></label>
@@ -512,7 +518,7 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>微因創研工作室 · {year} · 專案頁的系統與場域名稱為虛構示意 · 山城數位黑客松與講師黃俊毓依原名 · 聯絡方式待補</p>
+      <p>{STUDIO_ZH} · {STUDIO_EN} · 專案頁的系統與場域名稱為虛構示意 · 山城數位黑客松與講師黃俊毓依原名 · 聯絡方式待補</p>
       <nav aria-label="頁尾">
         <a href="{pre}index.html">首頁</a>
         <a href="{pre}courses.html">課程</a>
@@ -533,7 +539,7 @@ def write_mock_names(path: Path, mock_names: list[tuple[str, str, str]]) -> None
 
 本檔給負責人審閱網站用字。每一列是網站上的虛構名稱，以及它代表的種類。這裡不寫真實名稱。
 
-「微因創研工作室」是工作室本名，不是虛構名稱。
+「微因創研工作室」是工作室中文名，「OriveX」是英文名。兩者都不是虛構名稱。
 
 下列名稱依負責人指定，原樣保留，不是虛構名稱：
 
@@ -582,6 +588,12 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
 
     if "SROI 入門" not in (dist / "courses.html").read_text(encoding="utf-8"):
         problems.append("courses page missing SROI")
+    if "OriveX" not in blob or "WEIYIN" in blob or "Weiyin" in blob:
+        problems.append("studio english name is not OriveX")
+    for project in projects:
+        page = (dist / "projects" / f"{project['slug']}.html").read_text(encoding="utf-8")
+        if re.search(r"20\d{2}", page):
+            problems.append(f"{project['slug']} still shows a year")
 
     expected_counts = {
         "yichuang": 8,
