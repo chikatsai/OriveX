@@ -232,7 +232,7 @@ def page_courses(courses) -> str:
       <p class="kicker">線上影片課程</p>
       <h1>課程總覽</h1>
       <p class="lead">共 {len(courses)} 門，含 SROI，以及山城數位黑客松的場次。每一集包含長度建議、重點、畫面建議與練習。</p>
-      <p class="fine">授課與工具教學的 T1–T5 改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。畫面使用示意、動畫與虛構範例。</p>
+      <p class="fine">授課與工具教學的前五門課改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。畫面使用示意、動畫與虛構範例。</p>
     </header>
     <section class="section wrap">
       <div class="filters" role="toolbar" aria-label="依專案篩選">{buttons}</div>
@@ -254,7 +254,7 @@ def page_project(project, courses_by_id, previous, nxt, next_href=None) -> str:
     course_html = "\n".join(render_course(course, depth=1, level=3) for course in courses)
     extra = ""
     if project["slug"] == "zhiyuan":
-        extra = '<p><a href="../courses.html#sroi">延伸課程：SROI 入門與澄衡表</a></p>'
+        extra = '<p><a href="../courses.html#sroi">延伸課程：SROI 入門</a></p>'
     if project["slug"] == "hands":
         extra += '<p><a href="hackathon/index.html">相關專案：山城數位黑客松，講師黃俊毓。</a></p>'
     flow = flow_html(project["flow"])
@@ -593,20 +593,20 @@ def write_mock_names(path: Path, mock_names: list[tuple[str, str, str]]) -> None
     rows = "\n".join(
         f"| {name} | {kind} | {meaning} |" for name, kind, meaning in mock_names
     )
-    text = f"""# 虛構名稱
+    text = f"""# 公開頁面用語
 
-本檔給負責人審閱網站用字。每一列是網站上的虛構名稱，以及它代表的種類。這裡不寫真實名稱。
+本檔給負責人審閱網站用字。每一列是公開頁面上的白話說法，用來代替自創的工具或產品名稱。這裡不寫真實公司、機關、港口或產品名稱。
 
-「微因創研工作室」是工作室中文名，「OriveX」是英文名。兩者都不是虛構名稱。
+「微因創研工作室」是工作室中文名，「OriveX」是英文名。
 
-下列名稱依負責人指定，原樣保留，不是虛構名稱：
+下列名稱依負責人指定，原樣保留：
 
 - 山城數位黑客松：工作坊系列
 - 黃俊毓：這個系列的講師
 
 下列通用技術與方法名稱照實保留：Python、Angular、NestJS、GraphQL、Prisma、Whisper、PostgreSQL、Raspberry Pi、ESP32、NTP、SSH、JWT、AIS、MMSI、MCMOT、React、Vite、Django、pgvector、MCP、OAuth、SDGs、SROI、Chainlit、LangGraph、LiteLLM、OCR、Google Sheets、PoE、RAG、LLM、KPI、ESG、CSR、Harness、OpenCode、Big Pickle、NVIDIA Build、Claude、ChatGPT、OpenAI。
 
-| 虛構名稱 | 種類 | 在網站上代表什麼 |
+| 公開用語 | 種類 | 在網站上代表什麼 |
 |---|---|---|
 {rows}
 """
