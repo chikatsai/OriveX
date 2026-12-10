@@ -195,7 +195,7 @@ def _parse_course(text: str, meta: dict) -> dict:
         "downloads": fields["downloads"],
         "episodes": episodes,
         "extra_html": "",
-        "back_href": f"hackathon/{meta['slug']}.html",
+        "back_href": f"projects/hackathon/{meta['slug']}.html",
         "back_label": "回到這一場",
     }
 
