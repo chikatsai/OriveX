@@ -39,6 +39,7 @@ def _parse_session(text: str, filename: str) -> dict:
     concept = _parse_concept(sections["概念"])
     flow_caption, flow, table = _parse_tech(sections["技術拆解"])
     course = _parse_course(sections["課程"], meta)
+    extension = _parse_extension(sections["延伸"]) if "延伸" in sections else None
     required = ("slug", "code", "order", "year", "audience_tag", "title", "summary", "instructor", "tone", "course_id")
     missing = [key for key in required if key not in meta]
     if missing:
@@ -60,6 +61,7 @@ def _parse_session(text: str, filename: str) -> dict:
         "flow": flow,
         "table": table,
         "course": course,
+        "extension": extension,
     }
 
 
@@ -184,8 +186,8 @@ def _parse_course(text: str, meta: dict) -> dict:
         "code": meta["code"],
         "audience_tag": meta["audience_tag"],
         "product": "山城數位黑客松",
-        "group": "hackathon",
-        "project_slug": meta["slug"],
+        "group": "hands",
+        "project_slug": "hands",
         "title": fields["title"],
         "summary": fields["summary"],
         "audience": fields["audience"],
@@ -196,9 +198,40 @@ def _parse_course(text: str, meta: dict) -> dict:
         "downloads": fields["downloads"],
         "episodes": episodes,
         "extra_html": "",
-        "back_href": f"projects/hackathon/{meta['slug']}.html",
+        "back_href": f"projects/hands/{meta['slug']}.html",
         "back_label": "回到這一場",
     }
+
+
+def _parse_extension(text: str) -> dict:
+    lead = ""
+    episodes: list[dict] = []
+    current: dict | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.startswith("lead:"):
+            lead = line.split(":", 1)[1].strip()
+            continue
+        if line.startswith("#### "):
+            if current:
+                episodes.append(current)
+            number, title, length = [part.strip() for part in line[5:].split("|")]
+            current = {"n": number, "title": title, "length": length, "points": "", "visual": "", "exercise": ""}
+            continue
+        if current is not None:
+            for key, label in (("points", "重點："), ("visual", "畫面："), ("exercise", "練習：")):
+                if line.startswith(label):
+                    current[key] = line[len(label):].strip()
+    if current:
+        episodes.append(current)
+    if not lead or not episodes:
+        raise SystemExit("延伸需要 lead: 與至少一集")
+    for episode in episodes:
+        if not episode["points"] or not episode["visual"] or not episode["exercise"]:
+            raise SystemExit(f"延伸集數缺少欄位：{episode['title']}")
+    return {"lead": lead, "episodes": episodes}
 
 
 def _paragraphs_and_items(lines: list[str]) -> tuple[list[str], list[str]]:

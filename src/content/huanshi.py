@@ -3,7 +3,7 @@ from .model import course, episode, project
 
 COURSE = course(
     id="huanshi",
-    code="第 11 課",
+    code="第 9 課",
     product="全景手術室 SOP 教學",
     group="huanshi",
     project_slug="huanshi",

@@ -28,6 +28,7 @@ def build_site(root: Path) -> None:
     if dist.exists():
         shutil.rmtree(dist)
     (dist / "assets").mkdir(parents=True)
+    (dist / "projects" / "hands").mkdir(parents=True)
     (dist / "projects" / "hackathon").mkdir(parents=True)
     (dist / "hackathon").mkdir()
     shutil.copyfile(root / "src" / "site.css", dist / "assets" / "site.css")
@@ -36,41 +37,51 @@ def build_site(root: Path) -> None:
     (dist / ".nojekyll").write_text("", encoding="utf-8")
 
     courses_by_id = {course["id"]: course for course in courses}
-    hack_card = hackathon_card(series)
     NAV_PROJECTS = [
         {"num": project["num"], "name": project["name"], "href": f"projects/{project['slug']}.html"}
         for project in PROJECTS
-    ] + [{"num": hack_card["num"], "name": hack_card["name"], "href": hack_card["href"]}]
-    write(dist / "index.html", page_home(PROJECTS, courses, FEATURED_IDS, hack_card))
+    ]
+    write(dist / "index.html", page_home(PROJECTS, courses, FEATURED_IDS))
     write(dist / "courses.html", page_courses(courses))
     write(dist / "about.html", page_about())
     for index, project in enumerate(PROJECTS):
         previous = PROJECTS[index - 1] if index else None
         nxt = PROJECTS[index + 1] if index + 1 < len(PROJECTS) else None
-        next_href = None
-        if nxt is None:
-            nxt = hack_card
-            next_href = "hackathon/index.html"
-        html = page_project(project, courses_by_id, previous, nxt, next_href=next_href)
+        if project["slug"] == "hands":
+            html = page_project(
+                project, courses_by_id, previous, nxt, sessions=sessions, series=series
+            )
+        else:
+            html = page_project(project, courses_by_id, previous, nxt)
         write(dist / "projects" / f"{project['slug']}.html", html)
-    write(dist / "projects" / "hackathon" / "index.html", page_hackathon(series, sessions))
     for index, session in enumerate(sessions):
         previous = sessions[index - 1] if index else None
         nxt = sessions[index + 1] if index + 1 < len(sessions) else None
         write(
-            dist / "projects" / "hackathon" / f"{session['slug']}.html",
+            dist / "projects" / "hands" / f"{session['slug']}.html",
             page_session(session, previous, nxt),
         )
     write(
+        dist / "projects" / "hackathon" / "index.html",
+        redirect_page("../hands.html", "山城數位黑客松已併入授課與黑客松工作坊"),
+    )
+    write(
         dist / "hackathon" / "index.html",
-        redirect_page("../projects/hackathon/index.html", "山城數位黑客松已併入專案"),
+        redirect_page("../projects/hands.html", "山城數位黑客松已併入授課與黑客松工作坊"),
     )
     for session in sessions:
         write(
+            dist / "projects" / "hackathon" / f"{session['slug']}.html",
+            redirect_page(
+                f"../hands/{session['slug']}.html",
+                f"{session['title']}已併入授課與黑客松工作坊",
+            ),
+        )
+        write(
             dist / "hackathon" / f"{session['slug']}.html",
             redirect_page(
-                f"../projects/hackathon/{session['slug']}.html",
-                f"{session['title']}已併入專案",
+                f"../projects/hands/{session['slug']}.html",
+                f"{session['title']}已併入授課與黑客松工作坊",
             ),
         )
 
@@ -85,22 +96,9 @@ def write(path: Path, html: str) -> None:
     path.write_text(html, encoding="utf-8")
 
 
-def hackathon_card(series) -> dict:
-    return {
-        "slug": "hackathon",
-        "num": "07",
-        "name": series["title"],
-        "title": "工作坊講座",
-        "blurb": f"講師{series['instructor']}的場次。每場有概念、技術拆解與線上課綱。",
-        "domain": "AI 教育／工作坊",
-        "tone": "hill",
-        "href": "projects/hackathon/index.html",
-    }
-
-
-def page_home(projects, courses, featured_ids, hack_card) -> str:
+def page_home(projects, courses, featured_ids) -> str:
     featured = [course for course in courses if course["id"] in featured_ids]
-    listed = list(projects) + [hack_card]
+    listed = list(projects)
     cards = "\n".join(project_card(project, depth=0) for project in listed)
     featured_html = "\n".join(
         f'<a class="card" data-tone="{tone_for(course["group"])}" href="courses.html#{esc(course["id"])}">'
@@ -214,9 +212,8 @@ def page_courses(courses) -> str:
         ("sentinel", "船舶偵測"),
         ("zhiyuan", "影響力媒合"),
         ("tiaodeng", "法規檢核"),
-        ("hands", "授課與工具"),
+        ("hands", "授課與黑客松"),
         ("huanshi", "全景手術室"),
-        ("hackathon", "山城數位黑客松"),
     ]
     buttons = "".join(
         f'<button type="button" data-filter="{esc(key)}" aria-pressed="{"true" if key == "all" else "false"}">{esc(label)}</button>'
@@ -232,7 +229,7 @@ def page_courses(courses) -> str:
       <p class="kicker">線上影片課程</p>
       <h1>課程總覽</h1>
       <p class="lead">共 {len(courses)} 門，含 SROI，以及山城數位黑客松的場次。每一集包含長度建議、重點、畫面建議與練習。</p>
-      <p class="fine">授課與工具教學的前五門課改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。畫面使用示意、動畫與虛構範例。</p>
+      <p class="fine">國小五堂課、賽前工作坊與數位工具課改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。畫面使用示意、動畫與虛構範例。</p>
     </header>
     <section class="section wrap">
       <div class="filters" role="toolbar" aria-label="依專案篩選">{buttons}</div>
@@ -249,17 +246,20 @@ def page_courses(courses) -> str:
     )
 
 
-def page_project(project, courses_by_id, previous, nxt, next_href=None) -> str:
+def page_project(project, courses_by_id, previous, nxt, sessions=None, series=None) -> str:
     courses = [courses_by_id[cid] for cid in project["course_ids"]]
     course_html = "\n".join(render_course(course, depth=1, level=3) for course in courses)
     extra = ""
     if project["slug"] == "zhiyuan":
         extra = '<p><a href="../courses.html#sroi">延伸課程：SROI 入門</a></p>'
-    if project["slug"] == "hands":
-        extra += '<p><a href="hackathon/index.html">相關專案：山城數位黑客松，講師黃俊毓。</a></p>'
     flow = flow_html(project["flow"])
     table = table_html(project["table"])
-    pager = render_pager(previous, nxt, next_href=next_href)
+    pager = render_pager(previous, nxt)
+    sessions_html = ""
+    count_label = f"{len(courses)} 門課程"
+    if sessions is not None and series is not None:
+        count_label = f"{len(courses)} 門課程、{len(sessions)} 場"
+        sessions_html = render_session_list(series, sessions)
     body = f"""
     <header class="page-hero wrap" data-tone="{esc(project["tone"])}">
       <p class="watermark" aria-hidden="true">{esc(project["num"])}</p>
@@ -268,7 +268,7 @@ def page_project(project, courses_by_id, previous, nxt, next_href=None) -> str:
       <p class="lead">{esc((project["title"] + "。") if project["title"] else "")}{esc(project["lead"])}</p>
       <div class="meta-row">
         <span class="tag">{esc(project["domain"])}</span>
-        <span class="tag">{len(courses)} 門課程</span>
+        <span class="tag">{esc(count_label)}</span>
       </div>
       <aside class="notice">{esc(project["notice"])}</aside>
     </header>
@@ -281,6 +281,7 @@ def page_project(project, courses_by_id, previous, nxt, next_href=None) -> str:
       {flow}
       {table}
     </section>
+    {sessions_html}
     <section class="section wrap" data-tone="{esc(project["tone"])}">
       <div class="section-head"><h2>線上影片課程</h2></div>
       {course_html}
@@ -365,43 +366,45 @@ def project_card(project, depth: int) -> str:
     )
 
 
-def page_hackathon(series, sessions) -> str:
-    paragraphs = "\n".join(f"<p>{esc(text)}</p>" for text in series["paragraphs"])
+def render_session_list(series, sessions) -> str:
     items = []
     for session in sessions:
         items.append(
-            f'<a href="{esc(session["slug"])}.html">'
+            f'<a href="hands/{esc(session["slug"])}.html">'
             f'<span class="product">{esc(session["code"])}</span>'
             f'<span>{esc(session["title"])}</span>'
-            f'<span class="len">{esc(session["year"])} · {esc(session["audience_tag"])}</span></a>'
+            f'<span class="len">{esc(session["audience_tag"])}</span></a>'
         )
-    body = f"""
-    <header class="page-hero wrap" data-tone="hill">
-      <p class="kicker">07 · AI 教育／工作坊</p>
-      <h1>{esc(series["title"])}</h1>
-      <p class="lead">講師 {esc(series["instructor"])}。這裡收的是各場演講，不是整場活動的報名頁。</p>
-      <div class="prose"><h2>概念</h2>{paragraphs}</div>
-    </header>
-    <section class="section wrap" data-tone="hill">
+    return f"""
+    <section class="section wrap" id="sessions" data-tone="hill">
       <div class="section-head">
-        <h2>場次</h2>
-        <p>目前 {len(sessions)} 場。之後的場次會用同樣的方式補上，並出現在課程總覽。</p>
+        <h2>{esc(series["title"])}場次</h2>
+        <p>講師 {esc(series["instructor"])}。這裡是各場演講的課綱，不是報名頁。新的場次用同一份 Markdown 補上後，會出現在這裡和課程總覽。</p>
       </div>
       <div class="catalog">{''.join(items)}</div>
     </section>
-    <div class="wrap"><nav class="pager" aria-label="專案順序"><a href="../huanshi.html"><small>上一則</small>06 全景手術室 SOP 教學</a><span></span></nav></div>
     """
-    return shell(
-        f'{series["title"]}｜{STUDIO}',
-        "山城數位黑客松的工作坊場次，講師黃俊毓。",
-        body,
-        depth=2,
-        current="projects",
-    )
+
+
+def render_extension(extension) -> str:
+    if not extension:
+        return ""
+    episodes = "\n".join(render_episode(item) for item in extension["episodes"])
+    return f"""
+    <section class="section wrap" data-tone="hill">
+      <div class="section-head">
+        <h2>高中與大專補充</h2>
+        <p>{esc(extension["lead"])}</p>
+      </div>
+      {episodes}
+      <p><strong>可下載素材</strong>　MCP 分層圖、查看做三問工作單。</p>
+    </section>
+    """
 
 
 def page_session(session, previous, nxt) -> str:
     course_html = render_course(session["course"], depth=2, level=3)
+    extension_html = render_extension(session.get("extension"))
     flow = flow_html(session["flow"])
     table = table_html(session["table"])
     pager = render_session_pager(previous, nxt)
@@ -417,7 +420,7 @@ def page_session(session, previous, nxt) -> str:
         <span class="tag">{esc(session["audience_tag"])}</span>
       </div>
       <aside class="notice">{esc(session["notice"])}</aside>
-      <p><a href="index.html">回到山城數位黑客松</a></p>
+      <p><a href="../hands.html#sessions">回到授課與黑客松工作坊</a></p>
     </header>
     <section class="section wrap" data-tone="{esc(session["tone"])}">
       <div class="section-head"><h2>概念</h2></div>
@@ -432,6 +435,7 @@ def page_session(session, previous, nxt) -> str:
       <div class="section-head"><h2>線上影片課程</h2></div>
       {course_html}
     </section>
+    {extension_html}
     <div class="wrap">{pager}</div>
     """
     return shell(
@@ -444,7 +448,7 @@ def page_session(session, previous, nxt) -> str:
 
 
 def render_session_pager(previous, nxt) -> str:
-    left = '<a href="index.html"><small>系列</small>山城數位黑客松</a>'
+    left = '<a href="../hands.html#sessions"><small>專案</small>05 授課與黑客松工作坊</a>'
     right = "<span></span>"
     if previous:
         left = (
@@ -629,6 +633,8 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
         "projects/tiaodeng.html",
         "projects/hands.html",
         "projects/huanshi.html",
+        "projects/hands/junior-play.html",
+        "projects/hands/harness.html",
         "projects/hackathon/index.html",
         "projects/hackathon/junior-play.html",
         "projects/hackathon/harness.html",
@@ -657,12 +663,20 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
     if "hack-junior" not in (dist / "courses.html").read_text(encoding="utf-8"):
         problems.append("courses overview missing hackathon sessions")
     for path in (
-        dist / "projects" / "hackathon" / "index.html",
-        dist / "projects" / "hackathon" / "harness.html",
+        dist / "projects" / "hands.html",
+        dist / "projects" / "hands" / "harness.html",
         dist / "courses.html",
     ):
         if "高中大學組" not in path.read_text(encoding="utf-8"):
             problems.append(f"missing 高中大學組 in {path.relative_to(dist)}")
+    hands_page = (dist / "projects" / "hands.html").read_text(encoding="utf-8")
+    if "相關專案：山城數位黑客松" in hands_page:
+        problems.append("hands page still links to a separate hackathon project")
+    if "07" in hands_page:
+        problems.append("hands page still shows project 07")
+    redirect = (dist / "projects" / "hackathon" / "junior-play.html").read_text(encoding="utf-8")
+    if "../hands/junior-play.html" not in redirect:
+        problems.append("old junior session URL does not redirect")
     for project in projects:
         page = (dist / "projects" / f"{project['slug']}.html").read_text(encoding="utf-8")
         if re.search(r"20\d{2}", page):
@@ -675,8 +689,6 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
         "sroi": 7,
         "tiaodeng": 8,
         "t1": 5,
-        "t2": 5,
-        "t3": 4,
         "t4": 3,
         "t5": 2,
         "huanshi": 7,
@@ -695,7 +707,7 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
             problems.append(f"mock name unused: {name}")
 
     hits = []
-    visible = blob.replace("山城數位黑客松", "")
+    visible = blob.replace("山城數位黑客松", "").replace("授課與黑客松工作坊", "").replace("授課與黑客松", "")
     if "黑客松" in visible:
         hits.append("黑客松 outside the series name")
     for phrase in replaced + safety + deck_redactions:
@@ -705,7 +717,7 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
     if hits:
         problems.append("forbidden hits: " + "; ".join(hits))
     for session in sessions:
-        page = (dist / "projects" / "hackathon" / f"{session['slug']}.html").read_text(encoding="utf-8")
+        page = (dist / "projects" / "hands" / f"{session['slug']}.html").read_text(encoding="utf-8")
         for marker in ("概念", "技術拆解", "線上影片課程", "黃俊毓"):
             if marker not in page:
                 problems.append(f"{session['slug']} missing {marker}")
@@ -716,6 +728,10 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
         problems.append("placeholder wording remains in the built site")
     if "MOCK-NAMES" in blob:
         problems.append("MOCK-NAMES is linked or named on the public site")
+    if blob.count("設備主動向外連線") != 1:
+        problems.append("MCP polling explanation is missing or duplicated")
+    if "誰來當導演" in blob:
+        problems.append("standalone director course still present")
 
     allowed_url = "https://chikatsai.github.io/OriveX/assets/brand/orivex-logo.jpg"
     urls = re.findall(r"https?://[^\"'\s]+", blob)
