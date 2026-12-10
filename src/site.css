@@ -601,6 +601,15 @@ th {
 
 .outcomes { margin: 0.2rem 0 0.6rem; }
 
+.lesson {
+  border-top: 1px solid var(--line);
+  padding: 0.9rem 0 0.2rem;
+}
+
+.lesson h4 { margin: 0 0 0.35rem; font-size: 1.15rem; }
+
+.lesson p { margin: 0.35rem 0; }
+
 .episode {
   border-top: 1px solid var(--line);
   padding: 0.85rem 0 0.2rem;
