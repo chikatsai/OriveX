@@ -145,42 +145,7 @@ def _parse_tech(text: str) -> tuple[str, list[tuple[str, str]], list[tuple[str, 
 
 
 def _parse_course(text: str, meta: dict) -> dict:
-    fields: dict[str, str] = {}
-    outcomes: list[str] = []
-    episodes: list[dict] = []
-    mode = "meta"
-    current: dict | None = None
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line:
-            continue
-        if line.startswith("### "):
-            title = line[4:].strip()
-            mode = "outcomes" if title == "學習目標" else "episodes" if title == "集數" else "meta"
-            continue
-        if line.startswith("#### "):
-            if current:
-                episodes.append(current)
-            number, title, length = [part.strip() for part in line[5:].split("|")]
-            current = {"n": number, "title": title, "length": length, "points": "", "visual": "", "exercise": ""}
-            mode = "episode"
-            continue
-        if mode == "meta" and ":" in line:
-            key, value = line.split(":", 1)
-            fields[key.strip()] = value.strip()
-            continue
-        if mode == "outcomes" and line.startswith("- "):
-            outcomes.append(line[2:].strip())
-            continue
-        if mode == "episode" and current is not None:
-            for key, label in (("points", "重點："), ("visual", "畫面："), ("exercise", "練習：")):
-                if line.startswith(label):
-                    current[key] = line[len(label):].strip()
-    if current:
-        episodes.append(current)
-    for episode in episodes:
-        if not episode["points"] or not episode["visual"] or not episode["exercise"]:
-            raise SystemExit(f"集數缺少欄位：{episode['title']}")
+    fields, outcomes, episodes = _parse_lesson_blocks(text, filename_hint=meta["slug"])
     return {
         "id": meta["course_id"],
         "code": meta["code"],
@@ -193,9 +158,7 @@ def _parse_course(text: str, meta: dict) -> dict:
         "audience": fields["audience"],
         "prereq": fields["prereq"],
         "outcomes": outcomes,
-        "length": fields["length"],
-        "note": fields["note"],
-        "downloads": fields["downloads"],
+        "note": fields.get("note", ""),
         "episodes": episodes,
         "extra_html": "",
         "back_href": f"projects/hands/{meta['slug']}.html",
@@ -203,34 +166,78 @@ def _parse_course(text: str, meta: dict) -> dict:
     }
 
 
-def _parse_extension(text: str) -> dict:
-    lead = ""
+def _parse_lesson_blocks(text: str, filename_hint: str) -> tuple[dict[str, str], list[str], list[dict]]:
+    fields: dict[str, str] = {}
+    outcomes: list[str] = []
     episodes: list[dict] = []
+    mode = "meta"
     current: dict | None = None
+    para: list[str] = []
+
+    def flush_para() -> None:
+        nonlocal para
+        if current is not None and para:
+            chunk = "".join(para).strip()
+            if chunk:
+                current["paragraphs"].append(chunk)
+        para = []
+
+    def flush_lesson() -> None:
+        nonlocal current
+        flush_para()
+        if current:
+            episodes.append(current)
+        current = None
+
     for raw in text.splitlines():
         line = raw.strip()
-        if not line:
+        if line.startswith("### "):
+            flush_lesson()
+            title = line[4:].strip()
+            mode = "outcomes" if title == "學習目標" else "lessons" if title == "小節" else "meta"
             continue
+        if not line:
+            flush_para()
+            continue
+        if line.startswith("#### "):
+            flush_lesson()
+            current = {"title": line[5:].strip(), "paragraphs": [], "exercise": ""}
+            mode = "lesson"
+            continue
+        if mode == "outcomes" and line.startswith("- "):
+            outcomes.append(line[2:].strip())
+            continue
+        if mode == "lesson" and current is not None:
+            if line.startswith("動手試試："):
+                flush_para()
+                current["exercise"] = line.split("：", 1)[1].strip()
+            else:
+                para.append(line)
+            continue
+        if mode == "meta" and ":" in line:
+            key, value = line.split(":", 1)
+            fields[key.strip()] = value.strip()
+    flush_lesson()
+    if not episodes:
+        raise SystemExit(f"{filename_hint} 缺少小節")
+    for item in episodes:
+        if not item["paragraphs"] or not item["exercise"]:
+            raise SystemExit(f"小節缺少說明或動手試試：{item['title']}")
+    return fields, outcomes, episodes
+
+
+def _parse_extension(text: str) -> dict:
+    lead = ""
+    body_lines = []
+    for raw in text.splitlines():
+        line = raw.strip()
         if line.startswith("lead:"):
             lead = line.split(":", 1)[1].strip()
             continue
-        if line.startswith("#### "):
-            if current:
-                episodes.append(current)
-            number, title, length = [part.strip() for part in line[5:].split("|")]
-            current = {"n": number, "title": title, "length": length, "points": "", "visual": "", "exercise": ""}
-            continue
-        if current is not None:
-            for key, label in (("points", "重點："), ("visual", "畫面："), ("exercise", "練習：")):
-                if line.startswith(label):
-                    current[key] = line[len(label):].strip()
-    if current:
-        episodes.append(current)
+        body_lines.append(raw)
+    _, _, episodes = _parse_lesson_blocks("\n".join(body_lines), filename_hint="延伸")
     if not lead or not episodes:
-        raise SystemExit("延伸需要 lead: 與至少一集")
-    for episode in episodes:
-        if not episode["points"] or not episode["visual"] or not episode["exercise"]:
-            raise SystemExit(f"延伸集數缺少欄位：{episode['title']}")
+        raise SystemExit("延伸需要 lead: 與至少一個小節")
     return {"lead": lead, "episodes": episodes}
 
 

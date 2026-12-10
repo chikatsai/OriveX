@@ -1,15 +1,8 @@
 """Constructors for projects, courses, and the mock-name catalog."""
 
 
-def episode(n: str, title: str, length: str, points: str, visual: str, exercise: str) -> dict:
-    return {
-        "n": n,
-        "title": title,
-        "length": length,
-        "points": points,
-        "visual": visual,
-        "exercise": exercise,
-    }
+def lesson(title: str, paragraphs: list[str], exercise: str) -> dict:
+    return {"title": title, "paragraphs": paragraphs, "exercise": exercise}
 
 
 def workshop(
@@ -52,9 +45,7 @@ def course(
     audience: str,
     prereq: str,
     outcomes: list[str],
-    length: str,
     episodes: list[dict],
-    downloads: str,
     project_slug: str,
     note: str = "",
     extra_html: str = "",
@@ -70,9 +61,7 @@ def course(
         "audience": audience,
         "prereq": prereq,
         "outcomes": outcomes,
-        "length": length,
         "episodes": episodes,
-        "downloads": downloads,
         "project_slug": project_slug,
         "note": note,
         "extra_html": extra_html,

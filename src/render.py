@@ -105,14 +105,14 @@ def page_home(projects, courses, featured_ids) -> str:
         f'<span class="card-num">{esc(course["code"])} · {esc(course["product"])}</span>'
         f'<h3 class="card-title">{esc(course["title"])}</h3>'
         f'<p>{esc(course["summary"])}</p>'
-        f'<p class="domain">{esc(course["length"])}</p></a>'
+        f'</a>'
         for course in featured
     )
     catalog = "\n".join(
         f'<a href="courses.html#{esc(course["id"])}">'
         f'<span class="product">{esc(course["product"])}</span>'
         f'<span>{esc(course_heading(course))} {esc(course["title"])}</span>'
-        f'<span class="len">{esc(course["length"])}</span></a>'
+        f'</a>'
         for course in courses
     )
     index = "\n".join(
@@ -131,7 +131,7 @@ def page_home(projects, courses, featured_ids) -> str:
       <div>
         <p class="eyebrow">諮詢 · 人工智慧</p>
         <h1>把現場專案，整理成可重用的方法。</h1>
-        <p class="lead">微因創研工作室把現場專案整理成可讀的概念、技術拆解與線上影片課綱，範圍涵蓋語音、影像、媒合、法規檢核、教學與全景手術室。</p>
+        <p class="lead">微因創研工作室把現場專案整理成可讀的概念、技術拆解與課程說明，範圍涵蓋語音、影像、媒合、法規檢核、教學與全景手術室。</p>
         <div class="actions">
           <a class="button" href="#projects">看專案</a>
           <a class="button secondary" href="courses.html">看全部課程</a>
@@ -145,7 +145,7 @@ def page_home(projects, courses, featured_ids) -> str:
     <section class="section wrap" id="projects">
       <div class="section-head">
         <h2>專案</h2>
-        <p>點進每一則，讀概念、技術拆解與線上影片課程。山城數位黑客松的場次也在裡面。</p>
+        <p>點進每一則，讀概念、技術拆解與課程說明。山城數位黑客松的場次也在裡面。</p>
       </div>
       <div class="cards">{cards}</div>
     </section>
@@ -162,13 +162,13 @@ def page_home(projects, courses, featured_ids) -> str:
       <div class="steps">
         <article><strong>概念</strong><p>問題、對象、做法與成果。</p></article>
         <article><strong>技術</strong><p>一條資料流，加上技術表：用了什麼、用在哪、目前狀態。</p></article>
-        <article><strong>課程</strong><p>適合誰、先備、學習目標、總長度，以及每一集的重點、畫面與練習。</p></article>
+        <article><strong>課程</strong><p>適合誰、先備、學習目標，以及一段一段的說明與動手試試。</p></article>
       </div>
     </section>
     """
     return shell(
         STUDIO,
-        "微因創研工作室（OriveX）的專案與線上課程：概念、技術拆解、影片課綱。",
+        "微因創研工作室（OriveX）的專案與課程說明：概念、技術拆解、小節與練習。",
         body,
         depth=0,
         current="home",
@@ -180,13 +180,13 @@ def page_about() -> str:
     <header class="page-hero wrap">
       <p class="kicker">OriveX · 關於</p>
       <h1>微因創研工作室</h1>
-      <p class="lead">我們把做過的現場問題整理成可讀的概念、技術拆解與線上影片課程，範圍涵蓋語音與影像、媒合與評估、教學，以及全景手術室的醫學教育。</p>
+      <p class="lead">我們把做過的現場問題整理成可讀的概念、技術拆解與課程說明，範圍涵蓋語音與影像、媒合與評估、教學，以及全景手術室的醫學教育。</p>
     </header>
     <section class="section wrap">
       <div class="about-grid">
         <article class="panel">
           <h2>簡介</h2>
-          <p>微因創研工作室把現場專案整理成可讀的概念、技術拆解與線上影片課綱。範圍涵蓋語音與影像、媒合與評估、教學，以及全景手術室的醫學教育。</p>
+          <p>微因創研工作室把現場專案整理成可讀的概念、技術拆解與課程說明。範圍涵蓋語音與影像、媒合與評估、教學，以及全景手術室的醫學教育。</p>
           <p>專案頁裡的單位、場域與工具名稱用來說明方法。山城數位黑客松與講師黃俊毓依原名列出。Python、Whisper、PostgreSQL、MCP、RAG、AIS、SDGs、SROI 這類通用技術與方法名稱照實保留。</p>
         </article>
         <article class="panel" id="contact">
@@ -226,10 +226,10 @@ def page_courses(courses) -> str:
     blocks = "\n".join(render_course(course, depth=0, level=2) for course in courses)
     body = f"""
     <header class="page-hero wrap">
-      <p class="kicker">線上影片課程</p>
+      <p class="kicker">課程說明</p>
       <h1>課程總覽</h1>
-      <p class="lead">共 {len(courses)} 門，含 SROI，以及山城數位黑客松的場次。每一集包含長度建議、重點、畫面建議與練習。</p>
-      <p class="fine">國小五堂課、賽前工作坊與數位工具課改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。畫面使用示意、動畫與虛構範例。</p>
+      <p class="lead">共 {len(courses)} 門，含 SROI，以及山城數位黑客松的場次。每一門分成幾個小節，說明這個專案在做什麼，並附一個動手試試。</p>
+      <p class="fine">國小五堂課、賽前工作坊與數位工具課改編自既有授課與講座教材。山城數位黑客松的說明來自黃俊毓的場次投影片。例子使用示意與虛構案例。</p>
     </header>
     <section class="section wrap">
       <div class="filters" role="toolbar" aria-label="依專案篩選">{buttons}</div>
@@ -239,7 +239,7 @@ def page_courses(courses) -> str:
     """
     return shell(
         f"線上課程｜{STUDIO}",
-        "微因創研的線上影片課程總覽，含各集重點、畫面與練習。",
+        "微因創研的課程說明總覽，含各小節與動手試試。",
         body,
         depth=0,
         current="courses",
@@ -285,7 +285,7 @@ def page_project(project, courses_by_id, previous, nxt, sessions=None, series=No
     </section>
     {sessions_html}
     <section class="section wrap" data-tone="{esc(project["tone"])}">
-      <div class="section-head"><h2>線上影片課程</h2></div>
+      <div class="section-head"><h2>課程說明</h2></div>
       {course_html}
     </section>
     <div class="wrap">{pager}</div>
@@ -345,7 +345,7 @@ def render_course(course, depth: int, level: int, with_workshop: bool = False) -
     back_label = course.get("back_label", "回到專案頁")
     tag = "h2" if level == 2 else "h3"
     outcomes = "".join(f"<li>{esc(item)}</li>" for item in course["outcomes"])
-    episodes = "\n".join(render_episode(item) for item in course["episodes"])
+    lessons = "\n".join(render_lesson(item) for item in course["episodes"])
     extra = course.get("extra_html") or ""
     note = f'<p class="fine">{esc(course["note"])}</p>' if course.get("note") else ""
     workshop = course.get("workshop")
@@ -367,35 +367,29 @@ def render_course(course, depth: int, level: int, with_workshop: bool = False) -
       <ul class="outcomes">
         <li><strong>適合學員</strong>　{esc(course["audience"])}</li>
         <li><strong>先備知識</strong>　{esc(course["prereq"])}</li>
-        <li><strong>總長度</strong>　{esc(course["length"])}</li>
       </ul>
       <p>學習目標</p>
       <ol>{outcomes}</ol>
       {note}
-      <h3>集數</h3>
-      {episodes}
-      <p><strong>可下載素材</strong>　{esc(course["downloads"])}</p>
+      <h3>小節</h3>
+      {lessons}
       {workshop_html}
       <p><a href="{project_href}">{back_label}</a></p>
     </article>
     """
 
 
-def render_episode(item) -> str:
-    number = str(item["n"]).zfill(2)
+def render_lesson(item) -> str:
+    paragraphs = "".join(f"<p>{esc(text)}</p>" for text in item["paragraphs"])
+    exercise = ""
+    if item.get("exercise"):
+        exercise = f'<p class="try"><strong>動手試試</strong>　{esc(item["exercise"])}</p>'
     return f"""
-    <article class="episode">
-      <header>
-        <span class="ep-no">{esc(number)}</span>
-        <h4>{esc(item["title"])}</h4>
-        <span class="ep-len">{esc(item["length"])}</span>
-      </header>
-      <dl>
-        <div><dt>重點</dt><dd>{esc(item["points"])}</dd></div>
-        <div><dt>畫面</dt><dd>{esc(item["visual"])}</dd></div>
-        <div><dt>練習</dt><dd>{esc(item["exercise"])}</dd></div>
-      </dl>
-    </article>
+    <section class="lesson">
+      <h4>{esc(item["title"])}</h4>
+      {paragraphs}
+      {exercise}
+    </section>
     """
 
 
@@ -431,7 +425,7 @@ def render_session_list(series, sessions) -> str:
     <section class="section wrap" id="sessions" data-tone="hill">
       <div class="section-head">
         <h2>{esc(series["title"])}場次</h2>
-        <p>講師 {esc(series["instructor"])}。這裡是各場演講的課綱，不是報名頁。新的場次用同一份 Markdown 補上後，會出現在這裡和課程總覽。</p>
+        <p>講師 {esc(series["instructor"])}。這裡是各場演講的課程說明，不是報名頁。新的場次用同一份 Markdown 補上後，會出現在這裡和課程總覽。</p>
       </div>
       <div class="catalog">{''.join(items)}</div>
     </section>
@@ -441,15 +435,14 @@ def render_session_list(series, sessions) -> str:
 def render_extension(extension) -> str:
     if not extension:
         return ""
-    episodes = "\n".join(render_episode(item) for item in extension["episodes"])
+    lessons = "\n".join(render_lesson(item) for item in extension["episodes"])
     return f"""
     <section class="section wrap" data-tone="hill">
       <div class="section-head">
         <h2>高中與大專補充</h2>
         <p>{esc(extension["lead"])}</p>
       </div>
-      {episodes}
-      <p><strong>可下載素材</strong>　MCP 分層圖、查看做三問工作單。</p>
+      {lessons}
     </section>
     """
 
@@ -484,7 +477,7 @@ def page_session(session, previous, nxt) -> str:
       {table}
     </section>
     <section class="section wrap" data-tone="{esc(session["tone"])}">
-      <div class="section-head"><h2>線上影片課程</h2></div>
+      <div class="section-head"><h2>課程說明</h2></div>
       {course_html}
     </section>
     {extension_html}
@@ -701,7 +694,7 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
 
     for project in projects:
         page = (dist / "projects" / f"{project['slug']}.html").read_text(encoding="utf-8")
-        for marker in ("概念", "技術拆解", "線上影片課程"):
+        for marker in ("概念", "技術拆解", "課程說明"):
             if marker not in page:
                 problems.append(f"{project['slug']} missing {marker}")
 
@@ -770,7 +763,7 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
         problems.append("forbidden hits: " + "; ".join(hits))
     for session in sessions:
         page = (dist / "projects" / "hands" / f"{session['slug']}.html").read_text(encoding="utf-8")
-        for marker in ("概念", "技術拆解", "線上影片課程", "黃俊毓"):
+        for marker in ("概念", "技術拆解", "課程說明", "黃俊毓"):
             if marker not in page:
                 problems.append(f"{session['slug']} missing {marker}")
 
