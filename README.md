@@ -6,7 +6,7 @@
 
 ## 頁面
 
-- `index.html`：工作室草稿簡介、七個專案（含山城數位黑客松）、課程焦點
+- `index.html`：工作室簡介、七個專案（含山城數位黑客松）、課程焦點
 - `projects/yichuang.html`：譯窗，現場雙向翻譯
 - `projects/sentinel.html`：海嶼哨兵，示意水域的船舶偵測
 - `projects/zhiyuan.html`：織緣，影響力媒合
@@ -18,7 +18,7 @@
 - `projects/hackathon/harness.html`：高中大學組，Harness，讓模型真的做事
 - `courses.html`：全部線上課程與集數，含 SROI 與山城數位黑客松的場次
 - `hackathon/*.html`：舊網址，轉到上面的專案路徑
-- `about.html`：簡介與聯絡，未定的欄位標為待補
+- `about.html`：簡介與聯絡信箱
 
 ## 加一場黑客松
 

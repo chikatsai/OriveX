@@ -11,6 +11,8 @@ from markup import esc, flow_html, table_html
 STUDIO_ZH = "微因創研工作室"
 STUDIO_EN = "OriveX"
 STUDIO = f"{STUDIO_ZH} {STUDIO_EN}"
+CONTACT = "chika@4impact.cc"
+NAV_PROJECTS: list[dict] = []
 
 
 def build_site(root: Path) -> None:
@@ -18,6 +20,7 @@ def build_site(root: Path) -> None:
     from content.catalog import DECK_REDACTIONS, MOCK_NAMES, REPLACED_PHRASES, SAFETY_TERMS
     from hackathon_loader import load_series
 
+    global NAV_PROJECTS
     series, sessions = load_series(root / "content" / "hackathon")
     courses = COURSES + [session["course"] for session in sessions]
 
@@ -34,6 +37,10 @@ def build_site(root: Path) -> None:
 
     courses_by_id = {course["id"]: course for course in courses}
     hack_card = hackathon_card(series)
+    NAV_PROJECTS = [
+        {"num": project["num"], "name": project["name"], "href": f"projects/{project['slug']}.html"}
+        for project in PROJECTS
+    ] + [{"num": hack_card["num"], "name": hack_card["name"], "href": hack_card["href"]}]
     write(dist / "index.html", page_home(PROJECTS, courses, FEATURED_IDS, hack_card))
     write(dist / "courses.html", page_courses(courses))
     write(dist / "about.html", page_about())
@@ -113,7 +120,9 @@ def page_home(projects, courses, featured_ids, hack_card) -> str:
     index = "\n".join(
         f'<li><a data-tone="{esc(project["tone"])}" href="{esc(project.get("href", "projects/" + project["slug"] + ".html"))}">'
         f'<span class="idx">{esc(project["num"])}</span>'
-        f'<span><strong>{esc(project["name"])}</strong><br>{esc(project["title"])}</span></a></li>'
+        f'<span><strong>{esc(project["name"])}</strong>'
+        + (f'<br>{esc(project["title"])}' if project.get("title") else "")
+        + "</span></a></li>"
         for project in listed
     )
     body = f"""
@@ -124,8 +133,7 @@ def page_home(projects, courses, featured_ids, hack_card) -> str:
       <div>
         <p class="eyebrow">諮詢 · 人工智慧</p>
         <h1>把現場專案，整理成可重用的方法。</h1>
-        <p class="lead">微因創研工作室把語音、影像、媒合、法規檢核、教學與全景手術室的經驗，寫成概念、技術拆解與線上影片課程。</p>
-        <p class="placeholder"><span class="todo">待補</span> 工作室定位、成立年份、服務項目與聯絡方式。首頁這段介紹是草稿。</p>
+        <p class="lead">微因創研工作室把現場專案整理成可讀的概念、技術拆解與線上影片課綱，範圍涵蓋語音、影像、媒合、法規檢核、教學與全景手術室。</p>
         <div class="actions">
           <a class="button" href="#projects">看專案</a>
           <a class="button secondary" href="courses.html">看全部課程</a>
@@ -146,7 +154,7 @@ def page_home(projects, courses, featured_ids, hack_card) -> str:
     <section class="section wrap" id="courses">
       <div class="section-head">
         <h2>課程焦點</h2>
-        <p>共 {len(courses)} 門。長度都是建議值，影片尚未上架。</p>
+        <p>共 {len(courses)} 門。長度是建議值。</p>
       </div>
       <div class="cards pair">{featured_html}</div>
       <div class="catalog" style="margin-top:1rem">{catalog}</div>
@@ -154,7 +162,7 @@ def page_home(projects, courses, featured_ids, hack_card) -> str:
     <section class="section wrap">
       <div class="section-head"><h2>怎麼讀</h2></div>
       <div class="steps">
-        <article><strong>概念</strong><p>問題、對象、做法、成果。職責與未核對的數字標成待補。</p></article>
+        <article><strong>概念</strong><p>問題、對象、做法與成果。</p></article>
         <article><strong>技術</strong><p>一條資料流，加上技術表：用了什麼、用在哪、目前狀態。</p></article>
         <article><strong>課程</strong><p>適合誰、先備、學習目標、總長度，以及每一集的重點、畫面與練習。</p></article>
       </div>
@@ -170,7 +178,7 @@ def page_home(projects, courses, featured_ids, hack_card) -> str:
 
 
 def page_about() -> str:
-    body = """
+    body = f"""
     <header class="page-hero wrap">
       <p class="kicker">OriveX · 關於</p>
       <h1>微因創研工作室</h1>
@@ -179,34 +187,20 @@ def page_about() -> str:
     <section class="section wrap">
       <div class="about-grid">
         <article class="panel">
-          <h2>草稿簡介</h2>
-          <p>微因創研工作室把真實專案的經驗，整理成可重用的材料。關注以 AI 解決現場問題：從語音與影像、媒合與評估，到教學與醫療場域的教學。</p>
-          <p class="placeholder"><span class="todo">待補</span> 定位、成立年份與服務項目。以上是草稿，公開前請負責人改寫。</p>
-          <h2>名稱說明</h2>
-          <p>譯窗、海嶼哨兵、織緣、條燈、動手匣、環室，以及專案頁上的單位、場域與工具，都是虛構名稱。山城數位黑客松與講師黃俊毓則依原名保留；這一區裡其他產品、單位與作品名稱仍是虛構的。</p>
-          <p class="fine">Python、Whisper、PostgreSQL、MCP、RAG、AIS、SDGs、SROI 這類通用技術與方法名稱則照實保留。</p>
+          <h2>簡介</h2>
+          <p>微因創研工作室把現場專案整理成可讀的概念、技術拆解與線上影片課綱。範圍涵蓋語音與影像、媒合與評估、教學，以及全景手術室的醫學教育。</p>
+          <p>專案頁裡的單位、場域與工具名稱用來說明方法。山城數位黑客松與講師黃俊毓依原名列出。Python、Whisper、PostgreSQL、MCP、RAG、AIS、SDGs、SROI 這類通用技術與方法名稱照實保留。</p>
         </article>
         <article class="panel" id="contact">
           <h2>聯絡</h2>
-          <p class="placeholder"><span class="todo">待補</span> 負責人姓名</p>
-          <p class="placeholder"><span class="todo">待補</span> 電子信箱</p>
-          <p class="placeholder"><span class="todo">待補</span> 電話</p>
-          <p class="placeholder"><span class="todo">待補</span> 所在地或通訊方式</p>
-          <h2>仍待填上的項目</h2>
-          <ul>
-            <li>各專案中負責人的實際職責。</li>
-            <li>尚未核對的量化結果與模型版本。</li>
-            <li>課程是否開課、是否收費。</li>
-            <li>澄衡表的版次、參數、原作者與授權範圍。</li>
-            <li>動手匣各門課的授課者、原始場次與日期。</li>
-          </ul>
+          <p><a href="mailto:{CONTACT}">{CONTACT}</a></p>
         </article>
       </div>
     </section>
     """
     return shell(
         f"關於｜{STUDIO}",
-        "微因創研工作室簡介與聯絡方式。尚未確認的欄位標為待補。",
+        f"微因創研工作室（OriveX）簡介。聯絡信箱 {CONTACT}。",
         body,
         depth=0,
         current="about",
@@ -216,12 +210,12 @@ def page_about() -> str:
 def page_courses(courses) -> str:
     filters = [
         ("all", "全部"),
-        ("yichuang", "譯窗"),
-        ("sentinel", "海嶼哨兵"),
-        ("zhiyuan", "織緣"),
-        ("tiaodeng", "條燈"),
-        ("hands", "動手匣"),
-        ("huanshi", "環室"),
+        ("yichuang", "即時翻譯"),
+        ("sentinel", "船舶偵測"),
+        ("zhiyuan", "影響力媒合"),
+        ("tiaodeng", "法規檢核"),
+        ("hands", "授課與工具"),
+        ("huanshi", "全景手術室"),
         ("hackathon", "山城數位黑客松"),
     ]
     buttons = "".join(
@@ -237,8 +231,8 @@ def page_courses(courses) -> str:
     <header class="page-hero wrap">
       <p class="kicker">線上影片課程</p>
       <h1>課程總覽</h1>
-      <p class="lead">共 {len(courses)} 門，含 SROI，以及山城數位黑客松的場次。每一集包含長度建議、重點、畫面建議與練習。影片尚未上架，長度是建議值。</p>
-      <p class="fine">動手匣 T1–T5 改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。其餘課程依專案經驗設計，尚未實際開課。是否開課與收費待補。畫面使用示意、動畫與虛構範例。</p>
+      <p class="lead">共 {len(courses)} 門，含 SROI，以及山城數位黑客松的場次。每一集包含長度建議、重點、畫面建議與練習。</p>
+      <p class="fine">授課與工具教學的 T1–T5 改編自既有授課與講座教材。山城數位黑客松的課綱來自黃俊毓的場次投影片。畫面使用示意、動畫與虛構範例。</p>
     </header>
     <section class="section wrap">
       <div class="filters" role="toolbar" aria-label="依專案篩選">{buttons}</div>
@@ -271,7 +265,7 @@ def page_project(project, courses_by_id, previous, nxt, next_href=None) -> str:
       <p class="watermark" aria-hidden="true">{esc(project["num"])}</p>
       <p class="kicker">{esc(project["num"])} · {esc(project["domain"])}</p>
       <h1>{esc(project["name"])}</h1>
-      <p class="lead">{esc(project["title"])}。{esc(project["lead"])}</p>
+      <p class="lead">{esc((project["title"] + "。") if project["title"] else "")}{esc(project["lead"])}</p>
       <div class="meta-row">
         <span class="tag">{esc(project["domain"])}</span>
         <span class="tag">{len(courses)} 門課程</span>
@@ -387,7 +381,6 @@ def page_hackathon(series, sessions) -> str:
       <h1>{esc(series["title"])}</h1>
       <p class="lead">講師 {esc(series["instructor"])}。這裡收的是各場演講，不是整場活動的報名頁。</p>
       <div class="prose"><h2>概念</h2>{paragraphs}</div>
-      <p class="placeholder"><span class="todo">待補</span> 系列主辦說明、各場確切日期與地點。</p>
     </header>
     <section class="section wrap" data-tone="hill">
       <div class="section-head">
@@ -396,7 +389,7 @@ def page_hackathon(series, sessions) -> str:
       </div>
       <div class="catalog">{''.join(items)}</div>
     </section>
-    <div class="wrap"><nav class="pager" aria-label="專案順序"><a href="../huanshi.html"><small>上一則</small>06 環室</a><span></span></nav></div>
+    <div class="wrap"><nav class="pager" aria-label="專案順序"><a href="../huanshi.html"><small>上一則</small>06 全景手術室 SOP 教學</a><span></span></nav></div>
     """
     return shell(
         f'{series["title"]}｜{STUDIO}',
@@ -517,12 +510,28 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
     pre = "../" * depth
     items = [
         ("home", "首頁", f"{pre}index.html"),
-        ("projects", "專案", f"{pre}index.html#projects"),
         ("courses", "課程", f"{pre}courses.html"),
         ("about", "關於", f"{pre}about.html"),
     ]
     links = []
-    for key, label, href in items:
+    for key, label, href in items[:1]:
+        current_attr = ' aria-current="page"' if key == current else ""
+        links.append(f'<li><a href="{href}"{current_attr}>{label}</a></li>')
+    project_current = ' aria-current="page"' if current == "projects" else ""
+    project_items = "".join(
+        f'<li><a href="{pre}{esc(item["href"])}"><span class="nav-num">{esc(item["num"])}</span>{esc(item["name"])}</a></li>'
+        for item in NAV_PROJECTS
+    )
+    links.append(
+        f'''<li class="nav-drop">
+          <div class="nav-drop-row">
+            <a href="{pre}index.html#projects"{project_current}>專案</a>
+            <button type="button" class="nav-drop-toggle" aria-expanded="false" aria-controls="project-menu" aria-label="展開專案清單"></button>
+          </div>
+          <ul id="project-menu" class="nav-sub">{project_items}</ul>
+        </li>'''
+    )
+    for key, label, href in items[1:]:
         current_attr = ' aria-current="page"' if key == current else ""
         links.append(f'<li><a href="{href}"{current_attr}>{label}</a></li>')
     nav = "".join(links)
@@ -567,7 +576,7 @@ def shell(title: str, description: str, body: str, depth: int, current: str) -> 
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>{STUDIO_ZH} · {STUDIO_EN} · 專案頁的系統與場域名稱為虛構示意 · 山城數位黑客松與講師黃俊毓依原名 · 聯絡方式待補</p>
+      <p>{STUDIO_ZH} · {STUDIO_EN} · <a href="mailto:{CONTACT}">{CONTACT}</a></p>
       <nav aria-label="頁尾">
         <a href="{pre}index.html">首頁</a>
         <a href="{pre}courses.html">課程</a>
@@ -643,8 +652,7 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
     if "OriveX" not in blob or "WEIYIN" in blob or "Weiyin" in blob:
         problems.append("studio english name is not OriveX")
     home = (dist / "index.html").read_text(encoding="utf-8")
-    nav = home.split('class="nav-links"', 1)[1].split("</ul>", 1)[0]
-    if "hackathon" in nav or 'id="hackathon"' in home:
+    if 'href="hackathon/' in home or 'id="hackathon"' in home:
         problems.append("home still treats the hackathon as its own section")
     if "hack-junior" not in (dist / "courses.html").read_text(encoding="utf-8"):
         problems.append("courses overview missing hackathon sessions")
@@ -704,8 +712,10 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
 
     if "&lt;span class=\"todo\"" in blob:
         problems.append("todo chip was escaped as text")
-    if blob.count('<span class="todo">') < 10:
-        problems.append("todo chips missing from pages")
+    if re.search(r"待補|規格書|TBD", blob, re.I):
+        problems.append("placeholder wording remains in the built site")
+    if "MOCK-NAMES" in blob:
+        problems.append("MOCK-NAMES is linked or named on the public site")
 
     allowed_url = "https://chikatsai.github.io/OriveX/assets/brand/orivex-logo.jpg"
     urls = re.findall(r"https?://[^\"'\s]+", blob)
@@ -719,8 +729,9 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
             continue
         problems.append(f"issue-number pattern found near {token}")
         break
-    if re.search(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", blob):
-        problems.append("email found")
+    emails = set(re.findall(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", blob))
+    if emails != {CONTACT}:
+        problems.append(f"unexpected contact emails: {emails}")
     if re.search(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", blob):
         problems.append("ip found")
 
@@ -748,8 +759,12 @@ def check_links(dist: Path, html_files: list[Path]) -> list[str]:
         text = path.read_text(encoding="utf-8")
         for match in hrefs.finditer(text):
             url = match.group(1)
-            if url.startswith(("http://", "https://", "mailto:", "data:")):
+            if url.startswith(("http://", "https://", "data:")):
                 errors.append(f"absolute or external link in {path.name}: {url}")
+                continue
+            if url.startswith("mailto:"):
+                if url != f"mailto:{CONTACT}":
+                    errors.append(f"unexpected mailto in {path.name}: {url}")
                 continue
             if url.startswith("/"):
                 errors.append(f"root-absolute link in {path.name}: {url}")
