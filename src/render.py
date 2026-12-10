@@ -248,10 +248,12 @@ def page_courses(courses) -> str:
 
 def page_project(project, courses_by_id, previous, nxt, sessions=None, series=None) -> str:
     courses = [courses_by_id[cid] for cid in project["course_ids"]]
-    course_html = "\n".join(render_course(course, depth=1, level=3) for course in courses)
+    course_html = "\n".join(
+        render_course(course, depth=1, level=3, with_workshop=True) for course in courses
+    )
     extra = ""
     if project["slug"] == "zhiyuan":
-        extra = '<p><a href="../courses.html#sroi">延伸課程：SROI 入門</a></p>'
+        extra = '<p><a href="#sroi">延伸課程：SROI 入門</a></p>'
     flow = flow_html(project["flow"])
     table = table_html(project["table"])
     pager = render_pager(previous, nxt)
@@ -297,7 +299,47 @@ def page_project(project, courses_by_id, previous, nxt, sessions=None, series=No
     )
 
 
-def render_course(course, depth: int, level: int) -> str:
+def render_workshop(workshop: dict, course_id: str) -> str:
+    prep = "".join(f"<li>{esc(item)}</li>" for item in workshop["prep"])
+    rows = "".join(
+        "<tr>"
+        f"<td>{esc(when)}</td><td>{esc(kind)}</td><td>{esc(activity)}</td>"
+        "</tr>"
+        for when, kind, activity in workshop["agenda"]
+    )
+    outputs = "".join(f"<li>{esc(item)}</li>" for item in workshop["outputs"])
+    return f"""
+    <details class="workshop" id="{esc(course_id)}-workshop">
+      <summary>
+        <span class="kicker">實體工作坊</span>
+        <strong>{esc(workshop["name"])}</strong>
+        <span class="ep-len">{esc(workshop["duration"])}</span>
+      </summary>
+      <p>{esc(workshop["goal"])}</p>
+      <ul class="outcomes">
+        <li><strong>適合對象</strong>　{esc(workshop["audience"])}</li>
+        <li><strong>人數建議</strong>　{esc(workshop["size"])}</li>
+        <li><strong>時長</strong>　{esc(workshop["duration"])}</li>
+        <li><strong>先備</strong>　{esc(workshop["prereq"])}</li>
+      </ul>
+      <p><strong>事前準備</strong></p>
+      <ul>{prep}</ul>
+      <h4>流程</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>時間</th><th>形式</th><th>做什麼</th></tr></thead>
+          <tbody>{rows}</tbody>
+        </table>
+      </div>
+      <h4>產出</h4>
+      <ul>{outputs}</ul>
+      <p><strong>如何驗收</strong>　{esc(workshop["assess"])}</p>
+      <p class="fine"><strong>帶領者提示</strong>　{esc(workshop["facilitator"])}</p>
+    </details>
+    """
+
+
+def render_course(course, depth: int, level: int, with_workshop: bool = False) -> str:
     pre = "../" * depth
     project_href = pre + course.get("back_href", f"projects/{course['project_slug']}.html")
     back_label = course.get("back_label", "回到專案頁")
@@ -306,6 +348,15 @@ def render_course(course, depth: int, level: int) -> str:
     episodes = "\n".join(render_episode(item) for item in course["episodes"])
     extra = course.get("extra_html") or ""
     note = f'<p class="fine">{esc(course["note"])}</p>' if course.get("note") else ""
+    workshop = course.get("workshop")
+    workshop_html = ""
+    if workshop and with_workshop:
+        workshop_html = render_workshop(workshop, course["id"])
+    elif workshop:
+        href = f'{pre}projects/{course["project_slug"]}.html#{course["id"]}-workshop'
+        workshop_html = (
+            f'<p><a href="{href}">實體工作坊：{esc(workshop["name"])}，{esc(workshop["duration"])}</a></p>'
+        )
     return f"""
     <article class="course" id="{esc(course["id"])}" data-group="{esc(course["group"])}" data-tone="{tone_for(course["group"])}">
       <p class="kicker">{esc(course_heading(course))} · {esc(course["product"])}</p>
@@ -324,6 +375,7 @@ def render_course(course, depth: int, level: int) -> str:
       <h3>集數</h3>
       {episodes}
       <p><strong>可下載素材</strong>　{esc(course["downloads"])}</p>
+      {workshop_html}
       <p><a href="{project_href}">{back_label}</a></p>
     </article>
     """
@@ -732,6 +784,22 @@ def check_site(dist: Path, mock_names, replaced, safety, deck_redactions, course
         problems.append("MCP polling explanation is missing or duplicated")
     if "誰來當導演" in blob:
         problems.append("standalone director course still present")
+    overview = (dist / "courses.html").read_text(encoding="utf-8")
+    for course in courses:
+        anchor = f'{course["id"]}-workshop'
+        is_session = bool(course.get("audience_tag"))
+        if is_session:
+            if course.get("workshop") or anchor in blob:
+                problems.append(f"session {course['id']} should not have a workshop")
+            continue
+        if not course.get("workshop"):
+            problems.append(f"{course['id']} missing workshop data")
+            continue
+        project_page = (dist / "projects" / f"{course['project_slug']}.html").read_text(encoding="utf-8")
+        if f'id="{anchor}"' not in project_page:
+            problems.append(f"{course['id']} workshop not on its project page")
+        if f'#{anchor}' not in overview:
+            problems.append(f"courses overview missing workshop link for {course['id']}")
 
     allowed_url = "https://chikatsai.github.io/OriveX/assets/brand/orivex-logo.jpg"
     urls = re.findall(r"https?://[^\"'\s]+", blob)
